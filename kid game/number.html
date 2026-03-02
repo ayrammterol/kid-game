@@ -1,0 +1,472 @@
+<!-- number.html (counting game 1-10) - GREEN THEME -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔢 COUNTING GAME · numbers 1–10</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #d4f0d4 0%, #b8e0b8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            padding: 20px;
+        }
+        .game-box {
+            max-width: 950px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 110px 110px 70px 70px;
+            box-shadow: 0 30px 30px rgba(0,80,60,0.3), 0 15px 0 #7bb59b;
+            padding: 30px 25px 40px;
+            border: 6px solid #ffcf7a;
+            text-align: center;
+        }
+        .level-panel {
+            background: #e6f7e6;
+            border-radius: 70px;
+            padding: 30px 20px;
+            border: 6px solid #7ec850;
+            margin-bottom: 20px;
+        }
+        .level-panel h2 {
+            font-size: 3.5rem;
+            color: #2f6b2f;
+            text-shadow: 3px 3px 0 #b0f0b0;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 25px 0;
+        }
+        .level-btn {
+            background: #d4f0b0;
+            border: 5px solid #5b8c4e;
+            border-radius: 70px;
+            padding: 20px 10px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #1d421d;
+            box-shadow: 0 9px 0 #3f7940;
+            cursor: pointer;
+        }
+        .level-btn:active { transform: translateY(8px); box-shadow: 0 2px 0 #3f7940; }
+        .level-btn.selected { background: #c0e88b; border-color: #2d672d; }
+        .big-start {
+            background: #a5d6a5;
+            font-size: 3.5rem;
+            padding: 20px 40px;
+            border-radius: 120px;
+            border: 6px solid #388e3c;
+            border-bottom: 12px solid #1f5a23;
+            cursor: pointer;
+            font-weight: bold;
+            width: 70%;
+            margin: 20px auto 0;
+        }
+        .big-start:active { transform: translateY(9px); border-bottom-width: 4px; }
+
+        .game-area {
+            margin-top: 20px;
+            background: #e6f7e6;
+            border-radius: 80px;
+            padding: 25px;
+            border: 5px solid #7ec850;
+        }
+        .star-journey {
+            background: #d9f0d9;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border: 5px solid #5fa05f;
+        }
+        .stars-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        .star-badge {
+            font-size: 2.8rem;
+            filter: drop-shadow(0 5px 0 #3f6b3f);
+            transition: 0.2s;
+            opacity: 0.4;
+        }
+        .star-badge.completed { opacity: 1; filter: drop-shadow(0 5px 0 #3f6b3f) drop-shadow(0 0 12px gold); }
+        .star-badge.active { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 5px 0 #3f6b3f) drop-shadow(0 0 18px #ffd966); }
+        .level-indicator {
+            background: #b8e0b8;
+            border-radius: 30px;
+            padding: 8px 25px;
+            font-size: 2rem;
+            color: #1d421d;
+            border: 3px solid #2d672d;
+            margin-top: 10px;
+        }
+        .card-number {
+            font-size: 10rem;
+            line-height: 1;
+            font-weight: 800;
+            color: #1d5e3f;
+            background: #fffbe6;
+            border-radius: 80px;
+            display: inline-block;
+            padding: 0 30px 10px;
+            margin: 0 0 10px;
+            text-shadow: 8px 8px 0 #b5e0c2;
+            box-shadow: 0 15px 0 #558b6e;
+            letter-spacing: 10px;
+        }
+        .ball-field {
+            background: #d9f0d9;
+            border-radius: 90px;
+            padding: 25px 20px;
+            margin: 15px 0 10px;
+            border: 8px solid #7ec850;
+            box-shadow: inset 0 -8px 0 #5fa05f, 0 12px 0 #3f7940;
+        }
+        .ball-field-header {
+            background: #e6ffcc;
+            border-radius: 60px;
+            padding: 12px 30px;
+            display: inline-block;
+            margin: -45px auto 15px;
+            border: 5px solid #5fa05f;
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1d421d;
+            box-shadow: 0 8px 0 #3f7940;
+        }
+        .ball-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            min-height: 150px;
+            background: #f5ffe1;
+            border-radius: 70px;
+            padding: 25px;
+            border: 4px solid #7ec850;
+        }
+        .clickable-ball {
+            font-size: 4.8rem;
+            cursor: pointer;
+            filter: drop-shadow(0 9px 0 #5f8b4b);
+            transition: 0.06s;
+            user-select: none;
+        }
+        .clickable-ball:active { transform: translateY(8px); filter: drop-shadow(0 2px 0 #5f8b4b); }
+        .clickable-ball.disabled { opacity: 0.3; pointer-events: none; filter: grayscale(0.6); }
+        .ball-count-message {
+            font-size: 2.2rem;
+            background: #e6ffcc;
+            border-radius: 60px;
+            padding: 15px 20px;
+            color: #1d421d;
+            border: 3px solid #5fa05f;
+        }
+        .voice-area {
+            background: #e0f0e0;
+            border-radius: 90px 90px 40px 40px;
+            padding: 20px 25px;
+            margin: 15px 0;
+            border: 5px solid #a3d0a3;
+            box-shadow: inset 0 -5px 0 #7bb57b, 0 8px 0 #558b55;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .speaker-icon {
+            background: #d4f0d4;
+            font-size: 3.8rem;
+            padding: 10px 20px;
+            border-radius: 70px;
+            box-shadow: 0 8px 0 #5f8b5f;
+            cursor: pointer;
+        }
+        .speaker-icon:active { transform: translateY(6px); box-shadow: 0 2px 0 #5f8b5f; }
+        .voice-bubble {
+            background: white;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-size: 2rem;
+            box-shadow: inset 0 3px 8px #c0e8c0;
+            color: #1f5a23;
+            flex: 1;
+            min-width: 250px;
+            border: 2px solid #b8e0b8;
+        }
+        .feedback {
+            font-size: 2.2rem;
+            background: #c0e8c0;
+            border-radius: 80px;
+            padding: 14px 25px;
+            margin: 15px 0 10px;
+            border: 5px solid #388e3c;
+            color: #1d421d;
+            font-weight: 600;
+            box-shadow: 0 6px 0 #286b3a;
+        }
+        .end-page {
+            background: #e6ffcc; border-radius: 70px; padding: 40px 30px; border: 8px solid #5fa05f;
+        }
+        .small-note { font-size: 1.5rem; color: #1d421d; background: #e0f0e0; border-radius: 30px; padding: 8px 15px; display: inline-block; }
+        .happy-clap { animation: gentlePop 0.5s ease; }
+        @keyframes gentlePop {
+            0% { transform: scale(1); background: #ffe1b3; }
+            50% { transform: scale(1.02); background: #ffd88f; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-box">
+    <!-- LEVEL MENU (visible initially) - ONLY 1-10 -->
+    <div id="startPage" class="level-panel">
+        <h2>🔢 COUNTING 1–10</h2>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="big-start" id="startBtn">🌟 START</div>
+    </div>
+
+    <!-- GAME PAGE (hidden) -->
+    <div id="gamePage" style="display: none;">
+        <div class="star-journey">
+            <div class="stars-row" id="starProgress"></div>
+            <div class="level-indicator" id="levelNameDisplay">Numbers 1-10</div>
+        </div>
+        <div><span class="card-number" id="flashNumber">1</span></div>
+        <div class="ball-field">
+            <div class="ball-field-header">⚽ click balls to count</div>
+            <div class="ball-grid" id="ballGrid"></div>
+            <div class="ball-count-message" id="ballCountMessage">0 balls</div>
+        </div>
+        <div class="voice-area">
+            <div class="speaker-icon" id="speakerBtn">🔊</div>
+            <div class="voice-bubble" id="voiceMessage">"Count the balls"</div>
+        </div>
+        <div class="feedback" id="feedbackMsg">✨ tap START ✨</div>
+        <div class="small-note">⭐ learn to count from 1 to 10 ⭐</div>
+    </div>
+
+    <!-- END PAGE (hidden) -->
+    <div id="endPage" style="display: none;">
+        <div class="end-page">
+            <div style="font-size: 4.5rem; color: #1d421d;">🎉 GREAT COUNTING! 🎉</div>
+            <div style="font-size: 3rem; margin: 20px;">🌟🌟🌟🌟🌟🌟🌟🌟🌟🌟</div>
+            <div style="display: flex; gap: 30px; justify-content: center; margin: 40px 0;">
+                <button id="homeBtn" style="background: #a5d6a5; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #388e3c; cursor: pointer;">🏠 menu</button>
+                <button id="reloadBtn" style="background: #a5d6a5; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #388e3c; cursor: pointer;">🔄 again</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const ones = ['','one','two','three','four','five','six','seven','eight','nine','ten'];
+        function numberToWords(n) {
+            if (n === 0) return 'zero';
+            if (n <= 10) return ones[n];
+            return 'one hundred';
+        }
+
+        // ONLY ONE LEVEL: 1 to 10
+        const levels = [
+            { name: '1 to 10', start:1, end:10 }
+        ];
+
+        const startPage = document.getElementById('startPage');
+        const gamePage = document.getElementById('gamePage');
+        const endPage = document.getElementById('endPage');
+        const levelGrid = document.getElementById('levelGrid');
+        const startBtn = document.getElementById('startBtn');
+        const starProgress = document.getElementById('starProgress');
+        const levelNameDisplay = document.getElementById('levelNameDisplay');
+        const flashNumberSpan = document.getElementById('flashNumber');
+        const ballGrid = document.getElementById('ballGrid');
+        const ballCountMessage = document.getElementById('ballCountMessage');
+        const voiceMessageDiv = document.getElementById('voiceMessage');
+        const speakerBtn = document.getElementById('speakerBtn');
+        const feedbackDiv = document.getElementById('feedbackMsg');
+        const homeBtn = document.getElementById('homeBtn');
+        const reloadBtn = document.getElementById('reloadBtn');
+
+        let selectedLevelIndex = 0;
+        let currentLevelNumbers = [];
+        let remainingNumbers = [];
+        let completedNumbers = [];
+        let currentNumber = null;
+        let ballsClicked = 0;
+
+        function shuffleArray(arr) {
+            for (let i = arr.length-1; i>0; i--) {
+                const j = Math.floor(Math.random()*(i+1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function buildLevelMenu() {
+            levelGrid.innerHTML = '';
+            levels.forEach((lvl, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'level-btn';
+                btn.dataset.index = idx;
+                btn.innerText = lvl.name;
+                btn.classList.add('selected');
+                levelGrid.appendChild(btn);
+            });
+        }
+        buildLevelMenu();
+
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedLevelIndex = parseInt(e.target.dataset.index, 10);
+            });
+        });
+
+        startBtn.addEventListener('click', () => {
+            startPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            endPage.style.display = 'none';
+            loadLevel(selectedLevelIndex);
+        });
+
+        function loadLevel(levelIdx) {
+            const level = levels[levelIdx];
+            currentLevelNumbers = [];
+            for (let i=level.start; i<=level.end; i++) currentLevelNumbers.push(i);
+            remainingNumbers = shuffleArray([...currentLevelNumbers]);
+            completedNumbers = [];
+            levelNameDisplay.innerText = `COUNTING 1-10`;
+            buildStars(currentLevelNumbers.length);
+            loadNextNumber();
+        }
+
+        function buildStars(count) {
+            let html = '';
+            for (let i=0; i<count; i++) html += '<span class="star-badge">⭐</span>';
+            starProgress.innerHTML = html;
+        }
+        function updateStars() {
+            const stars = document.querySelectorAll('.star-badge');
+            const completedCount = completedNumbers.length;
+            stars.forEach((s, idx) => {
+                s.classList.remove('completed', 'active');
+                if (idx < completedCount) s.classList.add('completed');
+            });
+            if (completedCount < stars.length) stars[completedCount].classList.add('active');
+        }
+
+        function loadNextNumber() {
+            if (remainingNumbers.length === 0) {
+                gamePage.style.display = 'none';
+                endPage.style.display = 'block';
+                return;
+            }
+            currentNumber = remainingNumbers[0];
+            ballsClicked = 0;
+            flashNumberSpan.textContent = currentNumber;
+            renderBallGrid();
+            updateBallMessage();
+            voiceMessageDiv.textContent = `"Click ${currentNumber} balls"`;
+            speakText(`Click ${currentNumber} balls.`);
+            updateStars();
+            feedbackDiv.textContent = `⚽ need ${currentNumber} balls (${completedNumbers.length+1}/${currentLevelNumbers.length})`;
+        }
+
+        function renderBallGrid() {
+            let html = '';
+            for (let i=0; i<10; i++) {
+                html += `<span class="clickable-ball" data-ball-index="${i}">⚪</span>`;
+            }
+            ballGrid.innerHTML = html;
+            document.querySelectorAll('.clickable-ball').forEach(b => b.classList.remove('disabled'));
+        }
+
+        function updateBallMessage() {
+            ballCountMessage.innerText = `${ballsClicked} ball${ballsClicked!==1?'s':''} clicked (need ${currentNumber})`;
+        }
+
+        function handleBallClick(e) {
+            const ball = e.target.closest('.clickable-ball');
+            if (!ball) return;
+            if (ballsClicked >= currentNumber) return;
+
+            ballsClicked++;
+            updateBallMessage();
+            speakText(ballsClicked === 1 ? 'one ball' : numberToWords(ballsClicked) + ' balls');
+
+            if (ballsClicked === currentNumber) {
+                document.querySelectorAll('.clickable-ball').forEach(b => b.classList.add('disabled'));
+                ballGrid.classList.add('happy-clap');
+                setTimeout(() => ballGrid.classList.remove('happy-clap'), 500);
+
+                const finalWord = numberToWords(currentNumber);
+                setTimeout(() => {
+                    speakText(finalWord);
+                    setTimeout(() => {
+                        const ballWord = currentNumber === 1 ? 'ball' : 'balls';
+                        const be = currentNumber === 1 ? 'is' : 'are';
+                        speakText(`There ${be} ${finalWord} ${ballWord}`);
+                        setTimeout(() => {
+                            completeCurrentNumber();
+                            setTimeout(() => loadNextNumber(), 800);
+                        }, 800);
+                    }, 700);
+                }, 300);
+            } else {
+                feedbackDiv.textContent = `👍 ${ballsClicked} clicked`;
+            }
+        }
+
+        function completeCurrentNumber() {
+            const idx = remainingNumbers.indexOf(currentNumber);
+            if (idx !== -1) {
+                remainingNumbers.splice(idx, 1);
+                completedNumbers.push(currentNumber);
+            }
+            updateStars();
+        }
+
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.85; utterance.pitch = 1.5;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        ballGrid.addEventListener('click', handleBallClick);
+        speakerBtn.addEventListener('click', () => {
+            if (currentNumber) speakText(`Click ${currentNumber} balls.`);
+        });
+
+        homeBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'none';
+            startPage.style.display = 'block';
+        });
+        reloadBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            loadLevel(selectedLevelIndex);
+        });
+        window.speechSynthesis.getVoices();
+    })();
+</script>
+</body>
+</html>

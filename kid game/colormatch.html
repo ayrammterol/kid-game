@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧸 MEMORY MATCH · shapes colors animals</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+        body {
+            background: linear-gradient(145deg, #f9e7b3 0%, #f5d89c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            padding: 12px;
+        }
+        .game-container {
+            max-width: 1100px;
+            width: 100%;
+            background: #fffef2;
+            border-radius: 80px 80px 60px 60px;
+            box-shadow: 0 25px 30px rgba(150, 100, 20, 0.3), 0 12px 0 #e5c894, inset 0 3px 20px #ffeecc;
+            padding: 25px 20px 35px;
+            border: 6px solid #ffb27a;
+            text-align: center;
+        }
+
+        /* ---------- HOME PAGE ---------- */
+        .home-page {
+            background: #fffae6;
+            border-radius: 70px;
+            padding: 30px 20px;
+            border: 6px solid #fea55e;
+        }
+        .home-page h1 {
+            font-size: 4.2rem;
+            color: #b84f0f;
+            text-shadow: 4px 4px 0 #ffbc7a;
+            margin-bottom: 30px;
+        }
+        .category-title {
+            font-size: 2.5rem; color: #8b5a2b; margin: 30px 0 15px;
+        }
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin: 20px 0 30px;
+        }
+        .cat-btn {
+            background: #fee3b5;
+            border: 6px solid #dd8b42;
+            border-radius: 90px;
+            padding: 25px 35px;
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #4e2d12;
+            box-shadow: 0 10px 0 #a56622;
+            cursor: pointer;
+            transition: 0.07s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            min-width: 220px;
+        }
+        .cat-btn span { font-size: 4rem; }
+        .cat-btn:active { transform: translateY(8px); box-shadow: 0 3px 0 #a56622; }
+        .cat-btn.selected { background: #ffcf8a; border-color: #b1520e; box-shadow: 0 10px 0 #9b4b19; }
+
+        .big-start {
+            background: #6ecf7a;
+            font-size: 4rem;
+            padding: 25px 50px;
+            border-radius: 120px;
+            border: 6px solid #1e8a3a;
+            border-bottom: 12px solid #0f6326;
+            cursor: pointer;
+            font-weight: bold;
+            width: fit-content;
+            margin: 30px auto 10px;
+            color: white;
+            text-shadow: 3px 3px 0 #1b6b2b;
+        }
+        .big-start:active { transform: translateY(9px); border-bottom-width: 4px; }
+
+        /* ---------- GAME PAGE ---------- */
+        .game-page {
+            background: #fcf2dd;
+            border-radius: 70px;
+            padding: 20px 15px;
+            border: 6px solid #ffad6b;
+        }
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffdcaa;
+            border-radius: 60px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            border: 5px solid #e99b47;
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #633f13;
+        }
+        .category-badge {
+            background: #c37e3b; color: white; padding: 12px 28px; border-radius: 40px; text-shadow: 2px 2px 0 #794e1f;
+        }
+        .tries-counter {
+            background: #fef7ac; padding: 10px 25px; border-radius: 40px; border: 3px solid #ebb23c;
+        }
+        .timer {
+            background: #acd9ff; padding: 10px 25px; border-radius: 40px; border: 3px solid #4186c9;
+        }
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 25px 0;
+            justify-content: center;
+        }
+        .card {
+            aspect-ratio: 1 / 1;
+            background: #fdcf9e;
+            border-radius: 30px;
+            box-shadow: 0 10px 0 #b47d4b, 0 0 0 5px #ffe9c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            cursor: pointer;
+            transition: 0.1s;
+            transform-style: preserve-3d;
+            background: #ffe1b3;
+            color: #4f2b0c;
+        }
+        .card.flipped, .card.matched {
+            background: #c5e0b4;
+            box-shadow: 0 5px 0 #6f9e4b, 0 0 0 5px #ffffbb;
+            transform: scale(0.98);
+        }
+        .card.matched {
+            background: #b8d9a0;
+            cursor: default;
+            filter: drop-shadow(0 0 12px gold);
+        }
+        .card:active:not(.flipped):not(.matched) { transform: translateY(5px); box-shadow: 0 5px 0 #b47d4b; }
+
+        /* ---------- WIN PAGE ---------- */
+        .win-page {
+            background: #ffe5b9;
+            border-radius: 70px;
+            padding: 40px 20px;
+            border: 8px solid #f5b342;
+        }
+        .win-page div { font-size: 4.5rem; color: #a4501a; margin: 30px; }
+        .win-buttons {
+            display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;
+        }
+        .win-btn {
+            background: #ffb45a; font-size: 3rem; padding: 25px 45px; border-radius: 80px; border: none;
+            border-bottom: 10px solid #a5641a; cursor: pointer; font-weight: bold;
+        }
+        .win-btn:active { transform: translateY(6px); border-bottom-width: 4px; }
+        .hidden { display: none; }
+
+        /* small note */
+        .small-note { font-size: 1.8rem; color: #714623; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <!-- ************ HOME PAGE ************ -->
+    <div id="homePage" class="home-page">
+        <h1>🧸 MEMORY MATCH</h1>
+        <div class="category-title">choose your favourite:</div>
+        <div class="category-buttons">
+            <div class="cat-btn" data-category="shape" id="btnShape">
+                <span>🔺🔵⭐</span> SHAPE
+            </div>
+            <div class="cat-btn" data-category="color" id="btnColor">
+                <span>🔴🔵🟡</span> COLOR
+            </div>
+            <div class="cat-btn" data-category="animal" id="btnAnimal">
+                <span>🐱🐶🐰</span> ANIMAL
+            </div>
+        </div>
+        <div class="big-start" id="startGameBtn">🚀 START</div>
+        <div class="small-note">tap a category, then START</div>
+    </div>
+
+    <!-- ************ GAME PAGE ************ -->
+    <div id="gamePage" class="game-page hidden">
+        <div class="top-bar">
+            <div class="category-badge" id="gameCategoryDisplay">Category</div>
+            <div class="tries-counter" id="triesDisplay">🔍 tries: 0</div>
+            <div class="timer" id="timerDisplay">⏱️ 0s</div>
+        </div>
+        <div class="game-board" id="gameBoard"></div>
+        <div class="small-note" id="gameFeedback">✨ flip two matching cards ✨</div>
+    </div>
+
+    <!-- ************ WIN PAGE ************ -->
+    <div id="winPage" class="win-page hidden">
+        <div>🎉 YOU WON! 🎉</div>
+        <div style="font-size: 6rem;">🌟🌟🌟🌟🌟</div>
+        <div class="win-buttons">
+            <button class="win-btn" id="retryBtn">🔄 same again</button>
+            <button class="win-btn" id="homeBtn">🏠 back home</button>
+        </div>
+        <div class="small-note" id="winMessage"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- DATA -----
+        const shapeItems = ['🔺', '🔵', '⭐', '🟩', '🔶', '❤️', '💎', '🥚'];  // triangle, circle? we use icons for fun
+        const shapeNames = ['triangle', 'circle', 'star', 'square', 'oval', 'heart', 'diamond', 'rectangle']; // for voice
+        const colorItems = ['🔴', '🔵', '🟡', '🟢', '🟠', '🟣', '🟤', '⚫'];
+        const colorNames = ['red', 'blue', 'yellow', 'green', 'orange', 'purple', 'brown', 'black'];
+        const animalItems = ['🐱', '🐶', '🐰', '🐦', '🐮', '🐷', '🐸', '🐒'];
+        const animalNames = ['cat', 'dog', 'rabbit', 'bird', 'cow', 'pig', 'frog', 'monkey'];
+
+        // mapping category => items & names
+        const categoryMap = {
+            shape: { items: shapeItems, names: shapeNames },
+            color: { items: colorItems, names: colorNames },
+            animal: { items: animalItems, names: animalNames }
+        };
+
+        // DOM elements
+        const homePage = document.getElementById('homePage');
+        const gamePage = document.getElementById('gamePage');
+        const winPage = document.getElementById('winPage');
+        const gameBoard = document.getElementById('gameBoard');
+        const gameCategoryDisplay = document.getElementById('gameCategoryDisplay');
+        const triesDisplay = document.getElementById('triesDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const gameFeedback = document.getElementById('gameFeedback');
+        const winMessage = document.getElementById('winMessage');
+        const startBtn = document.getElementById('startGameBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const homeBtn = document.getElementById('homeBtn');
+
+        // category buttons
+        const btnShape = document.getElementById('btnShape');
+        const btnColor = document.getElementById('btnColor');
+        const btnAnimal = document.getElementById('btnAnimal');
+        const catBtns = [btnShape, btnColor, btnAnimal];
+
+        let selectedCategory = 'shape'; // default
+
+        // highlight selected category
+        catBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                catBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                if (btn.id === 'btnShape') selectedCategory = 'shape';
+                else if (btn.id === 'btnColor') selectedCategory = 'color';
+                else if (btn.id === 'btnAnimal') selectedCategory = 'animal';
+            });
+        });
+        // pre-select shape
+        btnShape.classList.add('selected');
+
+        // Game state
+        let cards = [];               // array of { id, pairId, icon, name, matched, flipped }
+        let flippedIndices = [];       // currently flipped card indices
+        let tries = 0;
+        let timerInterval = null;
+        let seconds = 0;
+        let lockBoard = false;         // block clicks while mismatched cards are visible
+        let matchedCount = 0;
+        let totalPairs = 8;
+
+        // ----- helper: text to speech -----
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            utterance.pitch = 1.3;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ----- shuffle array (Fisher–Yates) -----
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ----- build cards for selected category -----
+        function buildCards(category) {
+            const data = categoryMap[category];
+            const icons = data.items;
+            const names = data.names;
+            let deck = [];
+            for (let i = 0; i < icons.length; i++) {
+                // each pair: two identical cards
+                deck.push({ id: deck.length, pairId: i, icon: icons[i], name: names[i], matched: false, flipped: false });
+                deck.push({ id: deck.length, pairId: i, icon: icons[i], name: names[i], matched: false, flipped: false });
+            }
+            return shuffleArray(deck);
+        }
+
+        // ----- render board -----
+        function renderBoard() {
+            let html = '';
+            cards.forEach((card, idx) => {
+                let cardClass = 'card';
+                if (card.flipped || card.matched) cardClass += ' flipped';
+                if (card.matched) cardClass += ' matched';
+                html += `<div class="${cardClass}" data-index="${idx}">${ (card.flipped || card.matched) ? card.icon : '❓' }</div>`;
+            });
+            gameBoard.innerHTML = html;
+        }
+
+        // ----- reset game (new category or retry) -----
+        function startGame(category) {
+            // stop any timer
+            if (timerInterval) clearInterval(timerInterval);
+            seconds = 0;
+            timerDisplay.textContent = '⏱️ 0s';
+            tries = 0;
+            triesDisplay.textContent = '🔍 tries: 0';
+            flippedIndices = [];
+            lockBoard = false;
+            matchedCount = 0;
+
+            cards = buildCards(category);
+            gameCategoryDisplay.textContent = `📁 ${category.toUpperCase()}`;
+            renderBoard();
+            gameFeedback.textContent = '✨ find the pairs! ✨';
+            // start timer
+            timerInterval = setInterval(() => {
+                seconds++;
+                timerDisplay.textContent = `⏱️ ${seconds}s`;
+            }, 1000);
+        }
+
+        // ----- check win condition -----
+        function checkWin() {
+            if (matchedCount === totalPairs) {
+                // win!
+                if (timerInterval) clearInterval(timerInterval);
+                gamePage.classList.add('hidden');
+                winMessage.textContent = `🎉 You did it in ${tries} tries and ${seconds} seconds!`;
+                winPage.classList.remove('hidden');
+                speakText('Congratulations! You won!');
+            }
+        }
+
+        // ----- handle card click -----
+        function onCardClick(e) {
+            const cardDiv = e.target.closest('.card');
+            if (!cardDiv) return;
+            if (lockBoard) return; // wait after mismatch
+
+            const index = parseInt(cardDiv.dataset.index, 10);
+            const card = cards[index];
+            if (card.matched) return;
+            if (card.flipped) return; // already flipped
+
+            // now we flip this card
+            card.flipped = true;
+            renderBoard();
+
+            // voice announce the item
+            speakText(card.name);
+
+            // add to flipped indices
+            flippedIndices.push(index);
+
+            // if two cards flipped, check match
+            if (flippedIndices.length === 2) {
+                tries++;
+                triesDisplay.textContent = `🔍 tries: ${tries}`;
+
+                const idxA = flippedIndices[0];
+                const idxB = flippedIndices[1];
+                const cardA = cards[idxA];
+                const cardB = cards[idxB];
+
+                if (cardA.pairId === cardB.pairId) {
+                    // match
+                    cardA.matched = true;
+                    cardB.matched = true;
+                    matchedCount++;
+                    // keep them flipped (they show matched class)
+                    cardA.flipped = true;
+                    cardB.flipped = true;
+                    renderBoard();
+                    speakText('good match!');
+                    flippedIndices = [];
+                    checkWin();
+                } else {
+                    // mismatch, lock board and flip back after 1 sec
+                    lockBoard = true;
+                    speakText('try again');
+                    setTimeout(() => {
+                        cardA.flipped = false;
+                        cardB.flipped = false;
+                        renderBoard();
+                        flippedIndices = [];
+                        lockBoard = false;
+                    }, 1000);
+                }
+            }
+        }
+
+        gameBoard.addEventListener('click', onCardClick);
+
+        // ----- start button from home -----
+        startBtn.addEventListener('click', () => {
+            homePage.classList.add('hidden');
+            gamePage.classList.remove('hidden');
+            winPage.classList.add('hidden');
+            startGame(selectedCategory);
+        });
+
+        // ----- retry (same category) -----
+        retryBtn.addEventListener('click', () => {
+            winPage.classList.add('hidden');
+            gamePage.classList.remove('hidden');
+            startGame(selectedCategory);
+        });
+
+        // ----- home button (go home) -----
+        homeBtn.addEventListener('click', () => {
+            winPage.classList.add('hidden');
+            homePage.classList.remove('hidden');
+            if (timerInterval) clearInterval(timerInterval);
+        });
+
+        // preload voices
+        window.speechSynthesis.getVoices();
+    })();
+</script>
+</body>
+</html>
