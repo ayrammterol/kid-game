@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 COLOR spell · basic & rainbow</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #f0d9b2 0%, #e0c09b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            padding: 20px;
+        }
+        .game-box {
+            max-width: 950px;
+            width: 100%;
+            background: #fff7ef;
+            border-radius: 110px 110px 70px 70px;
+            box-shadow: 0 30px 30px rgba(80,60,20,0.3), 0 15px 0 #c9b38b, inset 0 3px 20px #ffefd0;
+            padding: 30px 25px 40px;
+            border: 6px solid #ffb37a;
+            text-align: center;
+        }
+        .level-panel {
+            background: #f5e6dc;
+            border-radius: 70px;
+            padding: 30px 20px;
+            border: 6px solid #fe9f5e;
+            margin-bottom: 20px;
+        }
+        .level-panel h2 {
+            font-size: 3.5rem;
+            color: #af4010;
+            text-shadow: 3px 3px 0 #ffb58c;
+            margin-bottom: 20px;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 25px 0;
+        }
+        .level-btn {
+            background: #fac99b;
+            border: 5px solid #c96a2b;
+            border-radius: 70px;
+            padding: 20px 10px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2d4015;
+            box-shadow: 0 9px 0 #9e5f1f;
+            cursor: pointer;
+            transition: 0.07s;
+        }
+        .level-btn:active { transform: translateY(8px); box-shadow: 0 2px 0 #9e5f1f; }
+        .level-btn.selected { background: #ffb185; border-color: #b1481a; }
+        .big-start {
+            background: #fbae6d;
+            font-size: 3.5rem;
+            padding: 20px 40px;
+            border-radius: 120px;
+            border: 6px solid #b1481a;
+            border-bottom: 12px solid #9a3e13;
+            cursor: pointer;
+            font-weight: bold;
+            width: 70%;
+            margin: 20px auto 0;
+        }
+        .big-start:active { transform: translateY(9px); border-bottom-width: 4px; }
+
+        /* game area */
+        .game-area {
+            margin-top: 20px;
+            background: #faf0e2;
+            border-radius: 80px;
+            padding: 25px;
+            border: 5px solid #feb67e;
+        }
+        .star-journey {
+            background: #fbe1ca;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border: 5px solid #e99b6b;
+        }
+        .stars-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        .star-badge {
+            font-size: 2.8rem;
+            filter: drop-shadow(0 5px 0 #9e6f3a);
+            transition: 0.2s;
+            opacity: 0.4;
+        }
+        .star-badge.completed { opacity: 1; filter: drop-shadow(0 5px 0 #9e6f3a) drop-shadow(0 0 12px gold); }
+        .star-badge.active { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 5px 0 #b47225) drop-shadow(0 0 18px #ffe066); }
+        .level-indicator {
+            background: #fdbf89;
+            border-radius: 30px;
+            padding: 8px 25px;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #38250b;
+            border: 3px solid #c47d2a;
+            margin-top: 10px;
+        }
+        .color-splash {
+            background: #fff0d4;
+            border-radius: 80px;
+            padding: 20px;
+            margin: 10px 0;
+            border: 5px solid #faa87e;
+        }
+        .color-preview {
+            font-size: 9rem;
+            line-height: 1;
+            filter: drop-shadow(8px 12px 0 rgba(200,120,50,0.3));
+            margin: 0 0 10px;
+        }
+        .color-name {
+            font-size: 3.2rem;
+            letter-spacing: 8px;
+            font-weight: bold;
+            background: #f5e5d3;
+            padding: 10px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            color: #3b2a1a;
+            border: 4px solid #dbaa7b;
+            margin: 5px 0;
+            text-transform: uppercase;
+        }
+        .letter-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 20px 0;
+        }
+        .letter-tile {
+            background: #feeac2;
+            width: 80px;
+            height: 80px;
+            font-size: 3.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            box-shadow: 0 8px 0 #ba9f80;
+            color: #332211;
+            border: 2px solid #ffcf9a;
+            cursor: pointer;
+            transition: 0.06s;
+            text-transform: uppercase;
+        }
+        .letter-tile:active { transform: translateY(7px); box-shadow: 0 2px 0 #9f835f; }
+        .letter-tile.used { opacity: 0.4; transform: translateY(5px); pointer-events: none; }
+        .voice-area {
+            background: #fde6f0;
+            border-radius: 90px 90px 40px 40px;
+            padding: 20px 25px;
+            margin: 15px 0;
+            border: 5px solid #f4a2b3;
+            box-shadow: inset 0 -5px 0 #da7e92, 0 8px 0 #b25d72;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .speaker-icon {
+            background: #ffe5b9;
+            font-size: 3.8rem;
+            padding: 10px 20px;
+            border-radius: 70px;
+            box-shadow: 0 8px 0 #c19a5b;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .speaker-icon:active { transform: translateY(6px); box-shadow: 0 2px 0 #c19a5b; }
+        .voice-bubble {
+            background: white;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-size: 2rem;
+            box-shadow: inset 0 3px 8px #fbc1d0;
+            color: #a13e5a;
+            flex: 1;
+            min-width: 250px;
+            border: 2px solid #fec6d5;
+        }
+        .feedback {
+            font-size: 2.2rem;
+            background: #f5ddc0;
+            border-radius: 80px;
+            padding: 14px 25px;
+            margin: 15px 0 10px;
+            border: 5px solid #e69f65;
+            color: #5a3017;
+            font-weight: 600;
+            box-shadow: 0 6px 0 #b26b28;
+        }
+        .end-page {
+            background: #ffeab3; border-radius: 70px; padding: 40px 30px; border: 8px solid #f5b342;
+        }
+        .small-note { font-size: 1.5rem; color: #5c4323; background: #fff1d0; border-radius: 30px; padding: 8px 15px; display: inline-block; }
+    </style>
+</head>
+<body>
+<div class="game-box">
+    <!-- LEVEL MENU (visible initially) -->
+    <div id="startPage" class="level-panel">
+        <h2>🌈 COLOR spelling</h2>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="big-start" id="startBtn">🎨 START</div>
+    </div>
+
+    <!-- GAME PAGE (hidden) -->
+    <div id="gamePage" style="display: none;">
+        <div class="star-journey">
+            <div class="stars-row" id="starProgress"></div>
+            <div class="level-indicator" id="levelNameDisplay">choose a palette</div>
+        </div>
+        <div class="color-splash">
+            <div class="color-preview" id="colorEmoji">🌈</div>
+            <div class="color-name" id="spellingDisplay">?</div>
+        </div>
+        <div class="letter-row" id="letterBank"></div>
+
+        <div class="voice-area">
+            <div class="speaker-icon" id="speakerBtn">🔊</div>
+            <div class="voice-bubble" id="voiceMessage">"spell the colour"</div>
+        </div>
+        <div class="feedback" id="feedbackMsg">✨ pick a category ✨</div>
+        <div class="small-note">⭐ two categories: basic colors & rainbow colors ⭐</div>
+    </div>
+
+    <!-- END PAGE (hidden) -->
+    <div id="endPage" style="display: none;">
+        <div class="end-page">
+            <div style="font-size: 4.5rem; color: #b6531a;">🌈 LEVEL COMPLETE! 🌈</div>
+            <div style="font-size: 3rem; margin: 20px;">🌟🌟🌟🌟🌟</div>
+            <div style="display: flex; gap: 30px; justify-content: center; margin: 40px 0;">
+                <button id="homeBtn" style="background: #fdc55e; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #a5641a; cursor: pointer;">🏠 menu</button>
+                <button id="reloadBtn" style="background: #fdc55e; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #a5641a; cursor: pointer;">🔄 again</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- ONLY TWO CATEGORIES: BASIC and RAINBOW -----
+        const basicColors = ['red', 'blue', 'yellow', 'green', 'orange', 'purple', 'pink', 'brown', 'black', 'white'];
+        // Rainbow colors: ROYGBIV + indigo/violet (commonly 7)
+        const rainbowColors = ['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet'];
+
+        // Two levels exactly as requested
+        const levels = [
+            { name: '🌈 BASIC colors', colours: basicColors },
+            { name: '🌈 RAINBOW colors', colours: rainbowColors }
+        ];
+
+        // Emoji helper (makes it playful)
+        function colorEmoji(col) {
+            const map = {
+                red: '🔴', blue: '🔵', green: '🟢', yellow: '🟡', orange: '🟠', purple: '🟣', pink: '🌸', brown: '🟤',
+                black: '⚫', white: '⚪', indigo: '💙', violet: '🔮'
+            };
+            return map[col] || '🎨';
+        }
+
+        // Convert colour name to uppercase letter array (no spaces)
+        function getSpellingArray(col) {
+            return col.toUpperCase().split('');
+        }
+
+        // DOM elements
+        const startPage = document.getElementById('startPage');
+        const gamePage = document.getElementById('gamePage');
+        const endPage = document.getElementById('endPage');
+        const levelGrid = document.getElementById('levelGrid');
+        const startBtn = document.getElementById('startBtn');
+        const starProgress = document.getElementById('starProgress');
+        const levelNameDisplay = document.getElementById('levelNameDisplay');
+        const colorEmojiSpan = document.getElementById('colorEmoji');
+        const spellingDisplay = document.getElementById('spellingDisplay');
+        const letterBankDiv = document.getElementById('letterBank');
+        const voiceMessageDiv = document.getElementById('voiceMessage');
+        const speakerBtn = document.getElementById('speakerBtn');
+        const feedbackDiv = document.getElementById('feedbackMsg');
+        const homeBtn = document.getElementById('homeBtn');
+        const reloadBtn = document.getElementById('reloadBtn');
+
+        // State
+        let selectedLevelIndex = 0;           // 0 = basic, 1 = rainbow
+        let currentLevelColours = [];
+        let remainingColours = [];
+        let completedColours = [];
+        let currentColour = null;
+        let currentSpelling = [];
+        let spelledSoFar = [];
+
+        // Helper: shuffle array
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Build menu with exactly two buttons
+        function buildLevelMenu() {
+            levelGrid.innerHTML = '';
+            levels.forEach((lvl, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'level-btn';
+                btn.dataset.index = idx;
+                btn.innerText = lvl.name;
+                levelGrid.appendChild(btn);
+            });
+        }
+        buildLevelMenu();
+
+        // Level selection
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedLevelIndex = parseInt(e.target.dataset.index, 10);
+            });
+        });
+
+        // Start button
+        startBtn.addEventListener('click', () => {
+            startPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            endPage.style.display = 'none';
+            loadLevel(selectedLevelIndex);
+        });
+
+        // Load selected level (basic or rainbow)
+        function loadLevel(levelIdx) {
+            const level = levels[levelIdx];
+            // Copy colours from the chosen category
+            currentLevelColours = [...level.colours];
+            // Shuffle so order is random each time
+            remainingColours = shuffleArray([...currentLevelColours]);
+            completedColours = [];
+            levelNameDisplay.innerText = `🌈 ${level.name}`;
+            buildStars(currentLevelColours.length);
+            loadNextColour();
+        }
+
+        // Create star indicators
+        function buildStars(count) {
+            let html = '';
+            for (let i = 0; i < count; i++) html += '<span class="star-badge">⭐</span>';
+            starProgress.innerHTML = html;
+        }
+
+        // Update star progress (completed / active)
+        function updateStars() {
+            const stars = document.querySelectorAll('.star-badge');
+            const completedCount = completedColours.length;
+            stars.forEach((s, idx) => {
+                s.classList.remove('completed', 'active');
+                if (idx < completedCount) s.classList.add('completed');
+            });
+            if (completedCount < stars.length) stars[completedCount].classList.add('active');
+        }
+
+        // Load the next colour from remaining list
+        function loadNextColour() {
+            if (remainingColours.length === 0) {
+                gamePage.style.display = 'none';
+                endPage.style.display = 'block';
+                return;
+            }
+            currentColour = remainingColours[0];
+            currentSpelling = getSpellingArray(currentColour);
+            spelledSoFar = [];
+            colorEmojiSpan.textContent = colorEmoji(currentColour);
+            renderLetterBank();
+            const word = currentColour;
+            voiceMessageDiv.textContent = `"Spell ${word}: ${currentSpelling.join('-')}"`;
+            speakText(`Spell ${word}. ${currentSpelling.join(' ')}`);
+            updateStars();
+            feedbackDiv.textContent = `🎨 spell "${word}" (${completedColours.length + 1}/${currentLevelColours.length})`;
+        }
+
+        // Draw letter tiles (some may be 'used' based on spelledSoFar)
+        function renderLetterBank() {
+            let html = '';
+            for (let i = 0; i < currentSpelling.length; i++) {
+                const letter = currentSpelling[i];
+                const isUsed = i < spelledSoFar.length;
+                html += `<div class="letter-tile ${isUsed ? 'used' : ''}" data-letter="${letter}" data-index="${i}">${letter}</div>`;
+            }
+            letterBankDiv.innerHTML = html;
+            updateSpellingDisplay();
+        }
+
+        // Update dashed display (e.g. R ? ? ?)
+        function updateSpellingDisplay() {
+            let disp = '';
+            for (let i = 0; i < currentSpelling.length; i++) {
+                disp += (i < spelledSoFar.length) ? currentSpelling[i] + ' ' : '? ';
+            }
+            spellingDisplay.textContent = disp.trim();
+        }
+
+        // Handle clicking on a letter tile
+        function handleLetterClick(e) {
+            const tile = e.target.closest('.letter-tile');
+            if (!tile || tile.classList.contains('used')) return;
+            const letter = tile.dataset.letter;
+            const index = parseInt(tile.dataset.index, 10);
+            const nextIndex = spelledSoFar.length;
+
+            speakText(letter);   // pronounce the letter
+
+            // Check if it's the correct next letter
+            if (index === nextIndex) {
+                spelledSoFar.push(letter);
+                renderLetterBank();
+
+                // If word is complete
+                if (spelledSoFar.length === currentSpelling.length) {
+                    const fullWord = currentColour;
+                    speakText(fullWord);
+                    voiceMessageDiv.textContent = `"${fullWord}! lovely colour."`;
+                    feedbackDiv.textContent = `✔️ correct!`;
+                    setTimeout(() => {
+                        completeCurrentColour();
+                        setTimeout(() => loadNextColour(), 700);
+                    }, 500);
+                } else {
+                    feedbackDiv.textContent = `next: ${currentSpelling[nextIndex + 1]}`;
+                }
+            } else {
+                feedbackDiv.textContent = `🤹 try "${currentSpelling[nextIndex]}" next`;
+            }
+        }
+
+        // Mark current colour as completed (move from remaining to completed)
+        function completeCurrentColour() {
+            const idx = remainingColours.indexOf(currentColour);
+            if (idx !== -1) {
+                remainingColours.splice(idx, 1);
+                completedColours.push(currentColour);
+            }
+            updateStars();
+        }
+
+        // Text-to-speech
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.85;
+            utterance.pitch = 1.4;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Event listeners
+        letterBankDiv.addEventListener('click', handleLetterClick);
+        speakerBtn.addEventListener('click', () => {
+            if (currentColour) {
+                speakText(`spell ${currentColour}: ${currentSpelling.join(' ')}`);
+            }
+        });
+
+        // Navigation: home / again
+        homeBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'none';
+            startPage.style.display = 'block';
+        });
+        reloadBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            loadLevel(selectedLevelIndex);
+        });
+
+        // Preload voices for Safari etc
+        window.speechSynthesis.getVoices();
+    })();
+</script>
+</body>
+</html>

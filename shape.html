@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔷 SHAPE spell · basic & advanced</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #c6e2e8 0%, #a9d4dd 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            padding: 20px;
+        }
+        .game-box {
+            max-width: 950px;
+            width: 100%;
+            background: #f0fafc;
+            border-radius: 110px 110px 70px 70px;
+            box-shadow: 0 30px 30px rgba(20,80,90,0.3), 0 15px 0 #7faebb, inset 0 3px 20px #d6f0ff;
+            padding: 30px 25px 40px;
+            border: 6px solid #7fc9ff;
+            text-align: center;
+        }
+        .level-panel {
+            background: #dcf0f5;
+            border-radius: 70px;
+            padding: 30px 20px;
+            border: 6px solid #3fa5d0;
+            margin-bottom: 20px;
+        }
+        .level-panel h2 {
+            font-size: 3.5rem;
+            color: #136f94;
+            text-shadow: 3px 3px 0 #9fdffc;
+            margin-bottom: 20px;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 25px 0;
+        }
+        .level-btn {
+            background: #a7ddf2;
+            border: 5px solid #2a86b1;
+            border-radius: 70px;
+            padding: 20px 10px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #013c50;
+            box-shadow: 0 9px 0 #166185;
+            cursor: pointer;
+            transition: 0.07s;
+        }
+        .level-btn:active { transform: translateY(8px); box-shadow: 0 2px 0 #166185; }
+        .level-btn.selected { background: #79d0ff; border-color: #0f4b6b; }
+        .big-start {
+            background: #6ac8ff;
+            font-size: 3.5rem;
+            padding: 20px 40px;
+            border-radius: 120px;
+            border: 6px solid #0f5880;
+            border-bottom: 12px solid #09415e;
+            cursor: pointer;
+            font-weight: bold;
+            width: 70%;
+            margin: 20px auto 0;
+        }
+        .big-start:active { transform: translateY(9px); border-bottom-width: 4px; }
+
+        /* game area */
+        .game-area {
+            margin-top: 20px;
+            background: #e1f3fa;
+            border-radius: 80px;
+            padding: 25px;
+            border: 5px solid #5ab3e6;
+        }
+        .star-journey {
+            background: #caeaf9;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border: 5px solid #4a9fc7;
+        }
+        .stars-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        .star-badge {
+            font-size: 2.8rem;
+            filter: drop-shadow(0 5px 0 #3d6f85);
+            transition: 0.2s;
+            opacity: 0.4;
+        }
+        .star-badge.completed { opacity: 1; filter: drop-shadow(0 5px 0 #3d6f85) drop-shadow(0 0 12px gold); }
+        .star-badge.active { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 5px 0 #3d6f85) drop-shadow(0 0 18px #ffe066); }
+        .level-indicator {
+            background: #97d2f0;
+            border-radius: 30px;
+            padding: 8px 25px;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #023b50;
+            border: 3px solid #1f7eb3;
+            margin-top: 10px;
+        }
+        .shape-splash {
+            background: #efffef;
+            border-radius: 80px;
+            padding: 20px;
+            margin: 10px 0;
+            border: 5px solid #59b0d4;
+        }
+        .shape-icon {
+            font-size: 9rem;
+            line-height: 1;
+            filter: drop-shadow(8px 12px 0 rgba(50,100,130,0.3));
+            margin: 0 0 10px;
+        }
+        .shape-name {
+            font-size: 3.2rem;
+            letter-spacing: 8px;
+            font-weight: bold;
+            background: #d7f0f5;
+            padding: 10px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            color: #04455c;
+            border: 4px solid #2f9ec9;
+            margin: 5px 0;
+            text-transform: uppercase;
+        }
+        .letter-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 20px 0;
+        }
+        .letter-tile {
+            background: #f1faff;
+            width: 80px;
+            height: 80px;
+            font-size: 3.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            box-shadow: 0 8px 0 #7c9fb3;
+            color: #012433;
+            border: 2px solid #97d6ff;
+            cursor: pointer;
+            transition: 0.06s;
+            text-transform: uppercase;
+        }
+        .letter-tile:active { transform: translateY(7px); box-shadow: 0 2px 0 #618a9e; }
+        .letter-tile.used { opacity: 0.4; transform: translateY(5px); pointer-events: none; }
+        .voice-area {
+            background: #f0eafd;
+            border-radius: 90px 90px 40px 40px;
+            padding: 20px 25px;
+            margin: 15px 0;
+            border: 5px solid #ac9cf4;
+            box-shadow: inset 0 -5px 0 #8877da, 0 8px 0 #6250b2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .speaker-icon {
+            background: #ffe5b9;
+            font-size: 3.8rem;
+            padding: 10px 20px;
+            border-radius: 70px;
+            box-shadow: 0 8px 0 #c19a5b;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .speaker-icon:active { transform: translateY(6px); box-shadow: 0 2px 0 #c19a5b; }
+        .voice-bubble {
+            background: white;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-size: 2rem;
+            box-shadow: inset 0 3px 8px #d7bdfc;
+            color: #3a2d6a;
+            flex: 1;
+            min-width: 250px;
+            border: 2px solid #bba6f7;
+        }
+        .feedback {
+            font-size: 2.2rem;
+            background: #c0e3f0;
+            border-radius: 80px;
+            padding: 14px 25px;
+            margin: 15px 0 10px;
+            border: 5px solid #479fb5;
+            color: #04475a;
+            font-weight: 600;
+            box-shadow: 0 6px 0 #1b667a;
+        }
+        .end-page {
+            background: #ffeab3; border-radius: 70px; padding: 40px 30px; border: 8px solid #f5b342;
+        }
+        .small-note { font-size: 1.5rem; color: #1b5063; background: #c7e5f5; border-radius: 30px; padding: 8px 15px; display: inline-block; }
+    </style>
+</head>
+<body>
+<div class="game-box">
+    <!-- LEVEL MENU (visible initially) -->
+    <div id="startPage" class="level-panel">
+        <h2>🔷 SHAPE spelling</h2>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="big-start" id="startBtn">🔺 START</div>
+    </div>
+
+    <!-- GAME PAGE (hidden) -->
+    <div id="gamePage" style="display: none;">
+        <div class="star-journey">
+            <div class="stars-row" id="starProgress"></div>
+            <div class="level-indicator" id="levelNameDisplay">pick a set</div>
+        </div>
+        <div class="shape-splash">
+            <div class="shape-icon" id="shapeEmoji">🔷</div>
+            <div class="shape-name" id="spellingDisplay">?</div>
+        </div>
+        <div class="letter-row" id="letterBank"></div>
+
+        <div class="voice-area">
+            <div class="speaker-icon" id="speakerBtn">🔊</div>
+            <div class="voice-bubble" id="voiceMessage">"spell the shape"</div>
+        </div>
+        <div class="feedback" id="feedbackMsg">✨ choose a category ✨</div>
+        <div class="small-note">⭐ two categories: basic shapes & advanced shapes ⭐</div>
+    </div>
+
+    <!-- END PAGE (hidden) -->
+    <div id="endPage" style="display: none;">
+        <div class="end-page">
+            <div style="font-size: 4.5rem; color: #b6531a;">🔷 SHAPE MASTER! 🔶</div>
+            <div style="font-size: 3rem; margin: 20px;">🌟🌟🌟🌟🌟</div>
+            <div style="display: flex; gap: 30px; justify-content: center; margin: 40px 0;">
+                <button id="homeBtn" style="background: #fdc55e; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #a5641a; cursor: pointer;">🏠 menu</button>
+                <button id="reloadBtn" style="background: #fdc55e; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #a5641a; cursor: pointer;">🔄 again</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- TWO SHAPE CATEGORIES: BASIC and ADVANCED -----
+        const basicShapes = ['circle', 'square', 'triangle', 'rectangle', 'oval', 'star', 'heart', 'diamond'];
+        const advancedShapes = ['hexagon', 'octagon', 'pentagon', 'trapezoid', 'parallelogram', 'cube', 'cone', 'cylinder'];
+
+        // Two levels exactly as requested
+        const levels = [
+            { name: '⭐ BASIC shapes', shapes: basicShapes },
+            { name: '🔷 ADVANCED shapes', shapes: advancedShapes }
+        ];
+
+        // Emoji helper – maps shape names to fun icons
+        function shapeEmoji(shp) {
+            const map = {
+                circle: '⚪', square: '🟦', triangle: '🔺', rectangle: '🧱', oval: '🥚', star: '⭐', heart: '❤️', diamond: '💎',
+                hexagon: '🔶', octagon: '🛑', pentagon: '🏠', trapezoid: '📐', parallelogram: '🔷', cube: '🧊', cone: '🥧', cylinder: '🥫'
+            };
+            return map[shp] || '🔷';
+        }
+
+        // Convert shape name to uppercase letter array (no spaces)
+        function getSpellingArray(shp) {
+            return shp.toUpperCase().split('');
+        }
+
+        // DOM elements
+        const startPage = document.getElementById('startPage');
+        const gamePage = document.getElementById('gamePage');
+        const endPage = document.getElementById('endPage');
+        const levelGrid = document.getElementById('levelGrid');
+        const startBtn = document.getElementById('startBtn');
+        const starProgress = document.getElementById('starProgress');
+        const levelNameDisplay = document.getElementById('levelNameDisplay');
+        const shapeEmojiSpan = document.getElementById('shapeEmoji');
+        const spellingDisplay = document.getElementById('spellingDisplay');
+        const letterBankDiv = document.getElementById('letterBank');
+        const voiceMessageDiv = document.getElementById('voiceMessage');
+        const speakerBtn = document.getElementById('speakerBtn');
+        const feedbackDiv = document.getElementById('feedbackMsg');
+        const homeBtn = document.getElementById('homeBtn');
+        const reloadBtn = document.getElementById('reloadBtn');
+
+        // State
+        let selectedLevelIndex = 0;           // 0 = basic, 1 = advanced
+        let currentLevelShapes = [];
+        let remainingShapes = [];
+        let completedShapes = [];
+        let currentShape = null;
+        let currentSpelling = [];
+        let spelledSoFar = [];
+
+        // Helper: shuffle array
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Build menu with exactly two buttons
+        function buildLevelMenu() {
+            levelGrid.innerHTML = '';
+            levels.forEach((lvl, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'level-btn';
+                btn.dataset.index = idx;
+                btn.innerText = lvl.name;
+                levelGrid.appendChild(btn);
+            });
+        }
+        buildLevelMenu();
+
+        // Level selection
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedLevelIndex = parseInt(e.target.dataset.index, 10);
+            });
+        });
+
+        // Start button
+        startBtn.addEventListener('click', () => {
+            startPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            endPage.style.display = 'none';
+            loadLevel(selectedLevelIndex);
+        });
+
+        // Load selected level (basic or advanced)
+        function loadLevel(levelIdx) {
+            const level = levels[levelIdx];
+            // Copy shapes from the chosen category
+            currentLevelShapes = [...level.shapes];
+            // Shuffle so order is random each time
+            remainingShapes = shuffleArray([...currentLevelShapes]);
+            completedShapes = [];
+            levelNameDisplay.innerText = `🔷 ${level.name}`;
+            buildStars(currentLevelShapes.length);
+            loadNextShape();
+        }
+
+        // Create star indicators
+        function buildStars(count) {
+            let html = '';
+            for (let i = 0; i < count; i++) html += '<span class="star-badge">⭐</span>';
+            starProgress.innerHTML = html;
+        }
+
+        // Update star progress (completed / active)
+        function updateStars() {
+            const stars = document.querySelectorAll('.star-badge');
+            const completedCount = completedShapes.length;
+            stars.forEach((s, idx) => {
+                s.classList.remove('completed', 'active');
+                if (idx < completedCount) s.classList.add('completed');
+            });
+            if (completedCount < stars.length) stars[completedCount].classList.add('active');
+        }
+
+        // Load the next shape from remaining list
+        function loadNextShape() {
+            if (remainingShapes.length === 0) {
+                gamePage.style.display = 'none';
+                endPage.style.display = 'block';
+                return;
+            }
+            currentShape = remainingShapes[0];
+            currentSpelling = getSpellingArray(currentShape);
+            spelledSoFar = [];
+            shapeEmojiSpan.textContent = shapeEmoji(currentShape);
+            renderLetterBank();
+            const word = currentShape;
+            voiceMessageDiv.textContent = `"Spell ${word}: ${currentSpelling.join('-')}"`;
+            speakText(`Spell ${word}. ${currentSpelling.join(' ')}`);
+            updateStars();
+            feedbackDiv.textContent = `🔷 spell "${word}" (${completedShapes.length + 1}/${currentLevelShapes.length})`;
+        }
+
+        // Draw letter tiles (some may be 'used' based on spelledSoFar)
+        function renderLetterBank() {
+            let html = '';
+            for (let i = 0; i < currentSpelling.length; i++) {
+                const letter = currentSpelling[i];
+                const isUsed = i < spelledSoFar.length;
+                html += `<div class="letter-tile ${isUsed ? 'used' : ''}" data-letter="${letter}" data-index="${i}">${letter}</div>`;
+            }
+            letterBankDiv.innerHTML = html;
+            updateSpellingDisplay();
+        }
+
+        // Update dashed display (e.g. C I R ? ? ?)
+        function updateSpellingDisplay() {
+            let disp = '';
+            for (let i = 0; i < currentSpelling.length; i++) {
+                disp += (i < spelledSoFar.length) ? currentSpelling[i] + ' ' : '? ';
+            }
+            spellingDisplay.textContent = disp.trim();
+        }
+
+        // Handle clicking on a letter tile
+        function handleLetterClick(e) {
+            const tile = e.target.closest('.letter-tile');
+            if (!tile || tile.classList.contains('used')) return;
+            const letter = tile.dataset.letter;
+            const index = parseInt(tile.dataset.index, 10);
+            const nextIndex = spelledSoFar.length;
+
+            speakText(letter);   // pronounce the letter
+
+            // Check if it's the correct next letter
+            if (index === nextIndex) {
+                spelledSoFar.push(letter);
+                renderLetterBank();
+
+                // If word is complete
+                if (spelledSoFar.length === currentSpelling.length) {
+                    const fullWord = currentShape;
+                    speakText(fullWord);
+                    voiceMessageDiv.textContent = `"${fullWord}! great shape."`;
+                    feedbackDiv.textContent = `✔️ correct!`;
+                    setTimeout(() => {
+                        completeCurrentShape();
+                        setTimeout(() => loadNextShape(), 700);
+                    }, 500);
+                } else {
+                    feedbackDiv.textContent = `next: ${currentSpelling[nextIndex + 1]}`;
+                }
+            } else {
+                feedbackDiv.textContent = `🤹 try "${currentSpelling[nextIndex]}" next`;
+            }
+        }
+
+        // Mark current shape as completed (move from remaining to completed)
+        function completeCurrentShape() {
+            const idx = remainingShapes.indexOf(currentShape);
+            if (idx !== -1) {
+                remainingShapes.splice(idx, 1);
+                completedShapes.push(currentShape);
+            }
+            updateStars();
+        }
+
+        // Text-to-speech
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.85;
+            utterance.pitch = 1.4;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Event listeners
+        letterBankDiv.addEventListener('click', handleLetterClick);
+        speakerBtn.addEventListener('click', () => {
+            if (currentShape) {
+                speakText(`spell ${currentShape}: ${currentSpelling.join(' ')}`);
+            }
+        });
+
+        // Navigation: home / again
+        homeBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'none';
+            startPage.style.display = 'block';
+        });
+        reloadBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            loadLevel(selectedLevelIndex);
+        });
+
+        // Preload voices for Safari etc
+        window.speechSynthesis.getVoices();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,485 @@
+<!-- spelling.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔤 SPELLING GAME · numbers 1–100</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #b2d9f0 0%, #9bc5e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            padding: 20px;
+        }
+        .game-box {
+            max-width: 950px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 110px 110px 70px 70px;
+            box-shadow: 0 30px 30px rgba(0,60,80,0.3), 0 15px 0 #8bb3c9, inset 0 3px 20px #ddf0ff;
+            padding: 30px 25px 40px;
+            border: 6px solid #ffcf7a;
+            text-align: center;
+        }
+        .level-panel {
+            background: #fcf5e6;
+            border-radius: 70px;
+            padding: 30px 20px;
+            border: 6px solid #febf5e;
+            margin-bottom: 20px;
+        }
+        .level-panel h2 {
+            font-size: 3.5rem;
+            color: #af5710;
+            text-shadow: 3px 3px 0 #ffd58c;
+            margin-bottom: 20px;
+        }
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 25px 0;
+        }
+        .level-btn {
+            background: #feda9b;
+            border: 5px solid #c9842b;
+            border-radius: 70px;
+            padding: 20px 10px;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2d4015;
+            box-shadow: 0 9px 0 #9e651f;
+            cursor: pointer;
+            transition: 0.07s;
+        }
+        .level-btn:active { transform: translateY(8px); box-shadow: 0 2px 0 #9e651f; }
+        .level-btn.selected { background: #fec185; border-color: #b1581a; }
+        .big-start {
+            background: #fbbe6d;
+            font-size: 3.5rem;
+            padding: 20px 40px;
+            border-radius: 120px;
+            border: 6px solid #b1581a;
+            border-bottom: 12px solid #9a4613;
+            cursor: pointer;
+            font-weight: bold;
+            width: 70%;
+            margin: 20px auto 0;
+        }
+        .big-start:active { transform: translateY(9px); border-bottom-width: 4px; }
+
+        /* game area */
+        .game-area {
+            margin-top: 20px;
+            background: #e9f2fa;
+            border-radius: 80px;
+            padding: 25px;
+            border: 5px solid #fec67e;
+        }
+        .star-journey {
+            background: #fbecca;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border: 5px solid #e9b56b;
+        }
+        .stars-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        .star-badge {
+            font-size: 2.8rem;
+            filter: drop-shadow(0 5px 0 #9e6f3a);
+            transition: 0.2s;
+            opacity: 0.4;
+        }
+        .star-badge.completed { opacity: 1; filter: drop-shadow(0 5px 0 #9e6f3a) drop-shadow(0 0 12px gold); }
+        .star-badge.active { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 5px 0 #b47225) drop-shadow(0 0 18px #ffe066); }
+        .level-indicator {
+            background: #fdcf89;
+            border-radius: 30px;
+            padding: 8px 25px;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #38250b;
+            border: 3px solid #c47d2a;
+            margin-top: 10px;
+        }
+        .card-number {
+            font-size: 10rem;
+            line-height: 1;
+            font-weight: 800;
+            color: #1d5e3f;
+            background: #fffbe6;
+            border-radius: 80px;
+            display: inline-block;
+            padding: 0 30px 10px;
+            margin: 0 0 10px;
+            text-shadow: 8px 8px 0 #b5e0c2;
+            box-shadow: 0 15px 0 #558b6e;
+            letter-spacing: 10px;
+        }
+        .spelling-block {
+            background: #fdeac1;
+            border-radius: 60px;
+            padding: 20px 15px;
+            margin: 10px 0;
+            border: 5px solid #f5b87e;
+        }
+        .letter-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            margin: 15px 0;
+        }
+        .letter-tile {
+            background: #feeac2;
+            width: 80px;
+            height: 80px;
+            font-size: 3.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            box-shadow: 0 8px 0 #ba9f80;
+            color: #332211;
+            border: 2px solid #ffcf9a;
+            cursor: pointer;
+            transition: 0.06s;
+            text-transform: uppercase;
+        }
+        .letter-tile:active { transform: translateY(7px); box-shadow: 0 2px 0 #9f835f; }
+        .letter-tile.used { opacity: 0.4; transform: translateY(5px); pointer-events: none; }
+        .dashed-spelling {
+            font-size: 3.2rem;
+            letter-spacing: 16px;
+            font-weight: bold;
+            background: #d3e9db;
+            padding: 10px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            color: #0f5b3a;
+            border: 4px solid #7bbe9b;
+            margin: 5px 0;
+        }
+        .voice-area {
+            background: #fde6f0;
+            border-radius: 90px 90px 40px 40px;
+            padding: 20px 25px;
+            margin: 15px 0;
+            border: 5px solid #f4a2b3;
+            box-shadow: inset 0 -5px 0 #da7e92, 0 8px 0 #b25d72;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .speaker-icon {
+            background: #ffe5b9;
+            font-size: 3.8rem;
+            padding: 10px 20px;
+            border-radius: 70px;
+            box-shadow: 0 8px 0 #c19a5b;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .speaker-icon:active { transform: translateY(6px); box-shadow: 0 2px 0 #c19a5b; }
+        .voice-bubble {
+            background: white;
+            border-radius: 50px;
+            padding: 15px 25px;
+            font-size: 2rem;
+            box-shadow: inset 0 3px 8px #fbc1d0;
+            color: #a13e5a;
+            flex: 1;
+            min-width: 250px;
+            border: 2px solid #fec6d5;
+        }
+        .feedback {
+            font-size: 2.2rem;
+            background: #c0e3c5;
+            border-radius: 80px;
+            padding: 14px 25px;
+            margin: 15px 0 10px;
+            border: 5px solid #479f65;
+            color: #175a30;
+            font-weight: 600;
+            box-shadow: 0 6px 0 #286b3a;
+        }
+        .end-page {
+            background: #ffeab3; border-radius: 70px; padding: 40px 30px; border: 8px solid #f5b342;
+        }
+        .small-note { font-size: 1.5rem; color: #5c4323; background: #fff1d0; border-radius: 30px; padding: 8px 15px; display: inline-block; }
+    </style>
+</head>
+<body>
+<div class="game-box">
+    <!-- LEVEL MENU (visible initially) -->
+    <div id="startPage" class="level-panel">
+        <h2>🔤 SPELLING levels</h2>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="big-start" id="startBtn">🌟 START</div>
+    </div>
+
+    <!-- GAME PAGE (hidden) -->
+    <div id="gamePage" style="display: none;">
+        <div class="star-journey">
+            <div class="stars-row" id="starProgress"></div>
+            <div class="level-indicator" id="levelNameDisplay">Level 1-10</div>
+        </div>
+        <div><span class="card-number" id="flashNumber">1</span></div>
+        <div class="spelling-block">
+            <div class="dashed-spelling" id="spellingDisplay">?</div>
+            <div class="letter-row" id="letterBank"></div>
+        </div>
+        <div class="voice-area">
+            <div class="speaker-icon" id="speakerBtn">🔊</div>
+            <div class="voice-bubble" id="voiceMessage">"Spell the number"</div>
+        </div>
+        <div class="feedback" id="feedbackMsg">✨ choose a level ✨</div>
+        <div class="small-note">⭐ star bar = each number once · 10 levels 1–100 ⭐</div>
+    </div>
+
+    <!-- END PAGE (hidden) -->
+    <div id="endPage" style="display: none;">
+        <div class="end-page">
+            <div style="font-size: 4.5rem; color: #b6531a;">🏁 LEVEL COMPLETE! 🏁</div>
+            <div style="font-size: 3rem; margin: 20px;">🌟🌟🌟🌟🌟</div>
+            <div style="display: flex; gap: 30px; justify-content: center; margin: 40px 0;">
+                <button id="homeBtn" style="background: #fdc55e; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #a5641a; cursor: pointer;">🏠 menu</button>
+                <button id="reloadBtn" style="background: #fdc55e; font-size: 2.8rem; padding: 25px 45px; border-radius: 80px; border: none; border-bottom: 10px solid #a5641a; cursor: pointer;">🔄 again</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const ones = ['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+        const tens = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety','hundred'];
+        function numberToWords(n) {
+            if (n === 0) return 'zero';
+            if (n <= 19) return ones[n];
+            if (n < 100) {
+                let ten = Math.floor(n/10);
+                let unit = n % 10;
+                return tens[ten] + (unit ? ' ' + ones[unit] : '');
+            }
+            return 'one hundred';
+        }
+        function getSpellingArray(num) {
+            let word = numberToWords(num);
+            let raw = word.replace(/\s+/g, '');
+            return raw.toUpperCase().split('');
+        }
+
+        const levels = [
+            { name: '1 to 10', start:1, end:10 }, { name: '11 to 20', start:11, end:20 },
+            { name: '21 to 30', start:21, end:30 }, { name: '31 to 40', start:31, end:40 },
+            { name: '41 to 50', start:41, end:50 }, { name: '51 to 60', start:51, end:60 },
+            { name: '61 to 70', start:61, end:70 }, { name: '71 to 80', start:71, end:80 },
+            { name: '81 to 90', start:81, end:90 }, { name: '91 to 100', start:91, end:100 }
+        ];
+
+        // DOM
+        const startPage = document.getElementById('startPage');
+        const gamePage = document.getElementById('gamePage');
+        const endPage = document.getElementById('endPage');
+        const levelGrid = document.getElementById('levelGrid');
+        const startBtn = document.getElementById('startBtn');
+        const starProgress = document.getElementById('starProgress');
+        const levelNameDisplay = document.getElementById('levelNameDisplay');
+        const flashNumberSpan = document.getElementById('flashNumber');
+        const spellingDisplay = document.getElementById('spellingDisplay');
+        const letterBankDiv = document.getElementById('letterBank');
+        const voiceMessageDiv = document.getElementById('voiceMessage');
+        const speakerBtn = document.getElementById('speakerBtn');
+        const feedbackDiv = document.getElementById('feedbackMsg');
+        const homeBtn = document.getElementById('homeBtn');
+        const reloadBtn = document.getElementById('reloadBtn');
+
+        let selectedLevelIndex = 0;
+        let currentLevelNumbers = [];
+        let remainingNumbers = [];
+        let completedNumbers = [];
+        let currentNumber = null;
+        let currentSpelling = [];
+        let spelledSoFar = [];
+
+        function shuffleArray(arr) {
+            for (let i = arr.length-1; i>0; i--) {
+                const j = Math.floor(Math.random()*(i+1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function buildLevelMenu() {
+            levelGrid.innerHTML = '';
+            levels.forEach((lvl, idx) => {
+                const btn = document.createElement('div');
+                btn.className = 'level-btn';
+                btn.dataset.index = idx;
+                btn.innerText = lvl.name;
+                levelGrid.appendChild(btn);
+            });
+        }
+        buildLevelMenu();
+
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedLevelIndex = parseInt(e.target.dataset.index, 10);
+            });
+        });
+
+        startBtn.addEventListener('click', () => {
+            startPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            endPage.style.display = 'none';
+            loadLevel(selectedLevelIndex);
+        });
+
+        function loadLevel(levelIdx) {
+            const level = levels[levelIdx];
+            currentLevelNumbers = [];
+            for (let i=level.start; i<=level.end; i++) currentLevelNumbers.push(i);
+            remainingNumbers = shuffleArray([...currentLevelNumbers]);
+            completedNumbers = [];
+            levelNameDisplay.innerText = `Level ${level.name} · SPELL`;
+            buildStars(currentLevelNumbers.length);
+            loadNextNumber();
+        }
+
+        function buildStars(count) {
+            let html = '';
+            for (let i=0; i<count; i++) html += '<span class="star-badge">⭐</span>';
+            starProgress.innerHTML = html;
+        }
+        function updateStars() {
+            const stars = document.querySelectorAll('.star-badge');
+            const completedCount = completedNumbers.length;
+            stars.forEach((s, idx) => {
+                s.classList.remove('completed', 'active');
+                if (idx < completedCount) s.classList.add('completed');
+            });
+            if (completedCount < stars.length) stars[completedCount].classList.add('active');
+        }
+
+        function loadNextNumber() {
+            if (remainingNumbers.length === 0) {
+                gamePage.style.display = 'none';
+                endPage.style.display = 'block';
+                return;
+            }
+            currentNumber = remainingNumbers[0];
+            currentSpelling = getSpellingArray(currentNumber);
+            spelledSoFar = [];
+            flashNumberSpan.textContent = currentNumber;
+            renderLetterBank();
+            const wordName = numberToWords(currentNumber);
+            voiceMessageDiv.textContent = `"Spell ${wordName}: ${currentSpelling.join('-')}"`;
+            speakText(`Spell ${wordName}. ${currentSpelling.join(' ')}`);
+            updateStars();
+            feedbackDiv.textContent = `🔤 spell ${wordName} (${completedNumbers.length+1}/${currentLevelNumbers.length})`;
+        }
+
+        function renderLetterBank() {
+            let html = '';
+            for (let i=0; i<currentSpelling.length; i++) {
+                const letter = currentSpelling[i];
+                const isUsed = i < spelledSoFar.length;
+                html += `<div class="letter-tile ${isUsed ? 'used' : ''}" data-letter="${letter}" data-index="${i}">${letter}</div>`;
+            }
+            letterBankDiv.innerHTML = html;
+            updateSpellingDisplay();
+        }
+        function updateSpellingDisplay() {
+            let disp = '';
+            for (let i=0; i<currentSpelling.length; i++) {
+                disp += (i < spelledSoFar.length) ? currentSpelling[i] + ' ' : '? ';
+            }
+            spellingDisplay.textContent = disp.trim();
+        }
+
+        function handleLetterClick(e) {
+            const tile = e.target.closest('.letter-tile');
+            if (!tile || tile.classList.contains('used')) return;
+            const letter = tile.dataset.letter;
+            const index = parseInt(tile.dataset.index, 10);
+            const nextIndex = spelledSoFar.length;
+
+            speakText(letter);
+
+            if (index === nextIndex) {
+                spelledSoFar.push(letter);
+                renderLetterBank();
+                if (spelledSoFar.length === currentSpelling.length) {
+                    const fullWord = numberToWords(currentNumber);
+                    speakText(fullWord);
+                    voiceMessageDiv.textContent = `"${fullWord}! Great."`;
+                    feedbackDiv.textContent = `✔️ correct!`;
+                    setTimeout(() => {
+                        completeCurrentNumber();
+                        setTimeout(() => loadNextNumber(), 700);
+                    }, 500);
+                } else {
+                    feedbackDiv.textContent = `next: ${currentSpelling[nextIndex+1]}`;
+                }
+            } else {
+                feedbackDiv.textContent = `🤹 try "${currentSpelling[nextIndex]}" next`;
+            }
+        }
+
+        function completeCurrentNumber() {
+            const idx = remainingNumbers.indexOf(currentNumber);
+            if (idx !== -1) {
+                remainingNumbers.splice(idx, 1);
+                completedNumbers.push(currentNumber);
+            }
+            updateStars();
+        }
+
+        function speakText(text) {
+            if (!window.speechSynthesis) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.85; utterance.pitch = 1.5;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        letterBankDiv.addEventListener('click', handleLetterClick);
+        speakerBtn.addEventListener('click', () => {
+            if (currentNumber) speakText(`Spell ${numberToWords(currentNumber)}: ${currentSpelling.join(' ')}`);
+        });
+
+        homeBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'none';
+            startPage.style.display = 'block';
+        });
+        reloadBtn.addEventListener('click', () => {
+            endPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            loadLevel(selectedLevelIndex);
+        });
+        window.speechSynthesis.getVoices();
+    })();
+</script>
+</body>
+</html>
